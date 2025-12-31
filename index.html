@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Distance Means Nothing ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #ffafbd;
+            --pink-hot: #ff4d6d;
+            --angry-red: #800000;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--pink-light) 0%, #ffc3a0 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; touch-action: manipulation;
+            transition: background 0.5s ease;
+        }
+
+        #angryEmoji {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            font-size: 100px; opacity: 0; z-index: 5;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .floating {
+            position: absolute; pointer-events: none; bottom: -50px; z-index: 1;
+            animation: floatUp 6s linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        #container {
+            position: relative; text-align: center;
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px);
+            padding: 2.5rem 1.5rem; border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            width: 85%; max-width: 400px; z-index: 10;
+        }
+
+        .character { font-size: 4rem; display: block; margin-bottom: 10px; }
+        h1 { color: #333; font-size: 1.3rem; margin-bottom: 2rem; min-height: 80px; line-height: 1.4; }
+
+        .btn-group { display: flex; justify-content: center; align-items: center; gap: 20px; min-height: 120px; }
+
+        button {
+            border: none; border-radius: 50px; cursor: pointer; font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .yes-btn { background: var(--pink-hot); color: white; padding: 15px 35px; font-size: 1.1rem; z-index: 100; }
+        .no-btn { background-color: #f0f0f0; color: #888; padding: 10px 20px; font-size: 0.9rem; position: relative; z-index: 50; }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+        .shaking { animation: shake 0.2s infinite; background-color: #ffcccc !important; color: red !important; }
+
+        .gift-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .gift-box {
+            background: #fff; border: 3px dashed var(--pink-hot);
+            padding: 25px 5px; border-radius: 15px; cursor: pointer;
+            font-weight: bold; color: var(--pink-hot);
+        }
+        .revealed { background: var(--pink-hot) !important; color: white !important; border-style: solid; }
+
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+        .pulse-heart {
+            font-size: 5rem;
+            animation: heartPulse 1.2s infinite;
+            display: block;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 10px var(--pink-hot));
+        }
+
+        .video-box {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="angryEmoji">😡</div>
+
+    <div id="container">
+        <span class="character" id="char">✈️</span>
+        <h1 id="question">Was I the highlight of your year even from miles away? ✨</h1>
+        <div class="btn-group" id="buttonArea">
+            <button class="yes-btn" id="yesBtn" onclick="nextStep()">Yes, always!</button>
+            <button class="no-btn" id="noBtn" onmouseover="handleNoMove()" ontouchstart="handleNoMove()" onclick="handleNoActual()">No</button>
+        </div>
+    </div>
+
+    <script>
+        const scriptData = [
+            { q: "Was I the highlight of your year even from miles away? ✨", y: "Yes, always!", n: "No", c: "✈️" },
+            { q: "Do you miss my voice every single morning? 🥺", y: "Every day!", n: "No", c: "📞" },
+            { q: "Are you ready for the day we finally close the distance? 🌎", y: "Counting down!", n: "Maybe", c: "⏳" },
+            { q: "Will you stay on video call with me until we fall asleep? 😴", y: "Never hanging up!", n: "No", c: "📱" },
+            { q: "Can I be the only one you send your spicy selfies to? 📸", y: "Only you!", n: "No", c: "🫦" },
+            { q: "Will you kiss me for 10 minutes straight when we meet? 💋", y: "Even longer!", n: "No", c: "🔥" },
+            { q: "Finally... am I your favorite person to love from afar? ❤️", y: "I LOVE YOU!", n: "No", c: "💝" }
+        ];
+
+        let index = 0; let yesScale = 1; let moveCount = 0; let rageLevel = 0;
+        const requiredMoves = 4;
+
+        function handleNoMove() {
+            if (moveCount < requiredMoves) { teleportNo(); moveCount++; }
+        }
+
+        function handleNoActual() {
+            rageLevel++;
+            yesScale += 0.2; 
+            document.getElementById('yesBtn').style.transform = `scale(${yesScale})`;
+            
+            const noBtn = document.getElementById('noBtn');
+            if (rageLevel >= 2) {
+                noBtn.classList.add('shaking');
+                const angerScale = (rageLevel - 1) * 1.5;
+                document.body.style.background = `linear-gradient(135deg, #ff4d6d 0%, #800000 ${rageLevel * 20}%)`;
+                const angry = document.getElementById('angryEmoji');
+                angry.style.opacity = "1";
+                angry.style.transform = `translate(-50%, -50%) scale(${angerScale})`;
+            }
+            if (index === scriptData.length - 1 && rageLevel > 5) { noBtn.style.display = 'none'; }
+        }
+
+        function teleportNo() {
+            const noBtn = document.getElementById('noBtn');
+            const x = Math.random() * (window.innerWidth - 120);
+            const y = Math.random() * (window.innerHeight - 60);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px';
+        }
+
+        function nextStep() {
+            rageLevel = 0;
+            document.body.style.background = "linear-gradient(135deg, var(--pink-light) 0%, #ffc3a0 100%)";
+            document.getElementById('angryEmoji').style.opacity = "0";
+            document.getElementById('noBtn').classList.remove('shaking');
+
+            index++;
+            yesScale = 1; moveCount = 0;
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            yesBtn.style.transform = `scale(1)`;
+
+            if (index < scriptData.length) {
+                document.getElementById('question').innerText = scriptData[index].q;
+                yesBtn.innerText = scriptData[index].y;
+                noBtn.innerText = scriptData[index].n;
+                document.getElementById('char').innerText = scriptData[index].c;
+                noBtn.style.position = 'relative'; noBtn.style.left = '0'; noBtn.style.top = '0';
+            } else {
+                showChocolateQuestion();
+            }
+        }
+
+        function showChocolateQuestion() {
+            document.getElementById('container').innerHTML = `
+                <span class="character">🍫</span>
+                <h1>Happy New Year! 🎉<br>Distance is nothing for us. Now... want your chocolate?</h1>
+                <div class="btn-group"><button class="yes-btn" onclick="showGamble()">Yes, Please! 😍</button></div>
+            `;
+        }
+
+        function showGamble() {
+            document.getElementById('container').innerHTML = `
+                <span class="character">🎁</span>
+                <h1>Pick a dare for the chocolate!</h1>
+                <div class="gift-container">
+                    <div class="gift-box" id="gift1" onclick="reveal(1)">GIFT A</div>
+                    <div class="gift-box" id="gift2" onclick="reveal(2)">GIFT B</div>
+                </div>
+            `;
+        }
+
+        function reveal(choice) {
+            const opt1 = "🍒 BOOBIES ON SNAP"; const opt2 = "💃 DANCE FOR ME ON SNAP";
+            document.getElementById('gift1').innerHTML = (choice === 1) ? opt1 : opt2;
+            document.getElementById('gift2').innerHTML = (choice === 1) ? opt2 : opt1;
+            document.getElementById(choice === 1 ? 'gift1' : 'gift2').classList.add('revealed');
+            
+            setTimeout(() => {
+                document.getElementById('container').innerHTML += `
+                    <div style="margin-top:20px; border-top:1px solid #eee; padding-top:20px;">
+                        <h2 style="font-size:1.1rem; color:var(--pink-hot);">Wait! A special gift...</h2>
+                        <button class="yes-btn" onclick="showFinalGift()">Open Your Real Gift 🎁</button>
+                    </div>
+                `;
+            }, 1000);
+        }
+
+        function showFinalGift() {
+            document.getElementById('container').innerHTML = `
+                <span class="character">💎</span>
+                <h1 style="font-size: 1.4rem;">Virtual Protection Bracelet</h1>
+                <div style="background:white; padding:20px; border-radius:15px; border: 2px solid var(--pink-hot);">
+                    <p style="font-size:0.95rem; color:#333;">I'm always holding your hand, no matter the miles. ❤️</p>
+                    <p style="font-size:1.1rem; font-weight:bold; color:var(--pink-hot); margin: 10px 0;">♾️ Kisses & My Whole Heart</p>
+                    <button class="yes-btn" style="margin-top:10px;" onclick="acceptGift()">I Accept This Gift ❤️</button>
+                </div>
+            `;
+        }
+
+        function acceptGift() {
+            document.body.style.background = "radial-gradient(circle, #ff4d6d, #800000)";
+            
+            // Your video link formatted for direct playback
+            const videoId = "1ONBzXvboICE-TT9JwxblNjxnMfW73cF7";
+            const videoUrl = `https://www.googleapis.com/drive/v3/files/${videoId}?alt=media&key=REPLACE_WITH_YOUR_API_KEY_OR_USE_IFRAME`;
+
+            // Note: Since Google Drive direct media links usually require API keys, 
+            // the most reliable way to show it as a surprise is an iframe embed:
+            const embedUrl = `https://drive.google.com/file/d/${videoId}/preview`;
+
+            document.getElementById('container').innerHTML = `
+                <span class="pulse-heart">❤️</span>
+                <h1 style="color:white; font-size:1.4rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">Surprise! Happy New Year Baby 🥂</h1>
+                <div class="video-box">
+                    <iframe src="${embedUrl}" width="100%" height="240" allow="autoplay"></iframe>
+                </div>
+                <p style="color:white; font-weight:bold; margin-top:10px;">I'll see you in 2026... Forever yours.</p>
+            `;
+            
+            for(let i=0; i<15; i++) {
+                setTimeout(createDeco, i * 100);
+            }
+        }
+
+        function createDeco() {
+            const deco = document.createElement('div'); deco.classList.add('floating');
+            deco.innerHTML = ['❤️', '✨', '💋', '✈️', '📱', '💎'][Math.floor(Math.random() * 6)];
+            deco.style.left = Math.random() * 100 + 'vw';
+            deco.style.fontSize = Math.random() * 20 + 20 + 'px';
+            deco.style.animationDuration = (Math.random() * 2 + 4) + 's';
+            document.body.appendChild(deco);
+            setTimeout(() => deco.remove(), 6000);
+        }
+        setInterval(createDeco, 400);
+    </script>
+</body>
+</html>
